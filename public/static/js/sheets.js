@@ -211,7 +211,7 @@ const blankSplit = (cur, date) => ({
 export function PaySheet({ o, onClose, open }) {
   const it = o.item
   const inc = it.type === 'income'
-  const [payMonth, setPayMonth] = useState(o.month)
+  const [payMonth, setPayMonth] = useState(inc ? todayISO().slice(0, 7) : o.month)
   const [date, setDate] = useState(todayISO())
   const [amount, setAmount] = useState(it.amount ?? '')
   const [reference, setReference] = useState('')
@@ -233,7 +233,7 @@ export function PaySheet({ o, onClose, open }) {
     setErr(''); setBusy(true)
     try {
       const payload = {
-        itemId: it.id, month: payMonth, date, amount, reference,
+        itemId: it.id, month: inc ? date.slice(0, 7) : payMonth, date, amount, reference,
         paySource: psrc, payMethod: pmth || null,
         payroll: usePay ? payroll : null,
         splits: useSplit ? splits.map((s) => ({ recipient: s.recipient, channel: s.channel, account: s.account, amount: s.amount, receivedCurrency: s.receivedCurrency, receivedAmount: s.receivedAmount, date: s.date, reference: s.reference })) : null,
@@ -244,7 +244,8 @@ export function PaySheet({ o, onClose, open }) {
       else proofs.forEach((f) => fd.append('proofs', f))
       await api.recordPayment(fd)
       await reload()
-      toast(inc ? 'Duit masuk ' + monthLabel(payMonth) + ' direkod' : 'Bayaran ' + monthLabel(payMonth) + ' disahkan selesai')
+      const savedMonth = inc ? date.slice(0, 7) : payMonth
+      toast(inc ? 'Duit masuk ' + monthLabel(savedMonth) + ' direkod' : 'Bayaran ' + monthLabel(savedMonth) + ' disahkan selesai')
       onClose()
     } catch (e) { setErr(e.message) }
     setBusy(false)
@@ -259,17 +260,17 @@ export function PaySheet({ o, onClose, open }) {
     <div class="rb-card" style="padding:14px;margin-bottom:14px;display:flex;gap:12px;align-items:center">
       <div class="rb-cat" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center"><${Icon} n=${it.category} s=${20} /></div>
       <div style="flex:1;min-width:0"><div style="font-weight:650">${it.name}</div>
-        <div style="font-size:12.5px;color:var(--mut)">${acc(it.entity).name} · bulan gaji ${monthLabel(payMonth)}</div></div>
+        <div style="font-size:12.5px;color:var(--mut)">${acc(it.entity).name} · ${inc ? 'bulan diterima ' + monthLabel(date.slice(0, 7)) : 'bulan komitmen ' + monthLabel(payMonth)}</div></div>
     </div>
     <div class="fg">
-      <div class="f"><label>${inc ? 'Bulan pendapatan' : 'Bulan gaji yang dibayar'}</label>
+      ${!inc && html`<div class="f"><label>${it.category === 'Gaji & bantuan' ? 'Bulan gaji / komitmen' : 'Bulan komitmen yang dibayar'}</label>
         <input class="inp" type="month" value=${payMonth} onInput=${(e) => setPayMonth(e.target.value)} />
-        <span class="hint">Tarikh bayaran boleh berada pada bulan berikutnya.</span></div>
+        <span class="hint">Tarikh bayaran boleh berada pada bulan lain.</span></div>`}
       <div class="f"><label>${inc ? 'Jumlah diterima' : 'Jumlah dibayar'} (${it.currency})</label>
         <input class="inp num" inputMode="decimal" value=${amount} onInput=${(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} placeholder=${it.amount == null ? 'Masukkan amaun' : ''} />
         ${it.amount != null && Number(amount) !== it.amount && amount !== '' && html`<span class="hint">Jadual: ${fmtMoney(it.amount, it.currency)}</span>`}</div>
       <div class="f"><label>${inc ? 'Tarikh diterima' : 'Tarikh selesai'}</label>
-        <input class="inp" type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /></div>
+        <input class="inp" type="date" value=${date} onInput=${(e) => { setDate(e.target.value); if (inc) setPayMonth(e.target.value.slice(0, 7)) }} /></div>
     </div>
     <div class="f"><label>Rujukan transaksi</label>
       <input class="inp" value=${reference} onInput=${(e) => setReference(e.target.value)} placeholder="Pilihan" maxLength=${200} /></div>
@@ -280,8 +281,8 @@ export function PaySheet({ o, onClose, open }) {
           <option value="">— Pilih —</option>${PAY_METHODS.map((m) => html`<option key=${m}>${m}</option>`)}
         </select></div>`}
     <div class="rb-note" style="margin-bottom:12px;font-size:12.5px">
-      ${inc ? 'Duit masuk ini dikira dalam' : 'Bayaran ini kekal dalam'} <b>${monthLabel(payMonth)}</b>
-      walaupun tarikh transfer dalam bulan lain. Tiada wang dipindahkan oleh sistem ini.</div>
+      ${inc ? 'Duit masuk ini dikira dalam bulan tarikh diterima' : 'Bayaran ini kekal dalam bulan komitmen yang dipilih'}
+      ${!inc && html`<b>${monthLabel(payMonth)}</b>`} walaupun tarikh transaksi berada pada bulan lain. Tiada wang dipindahkan oleh sistem ini.</div>
 
     ${!inc && isPayrollPT(it) && html`<button class=${'rb-switch' + (usePay ? ' on' : '')} onClick=${() => setUsePay(!usePay)}>
       <span><b style="font-size:14px">Butiran gaji bulan ini</b><br /><span style="font-size:12.5px;color:var(--mut)">Gaji pokok, elaun, OT, bonus, potongan</span></span><span class="knob"></span></button>`}
