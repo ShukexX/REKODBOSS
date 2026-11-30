@@ -8,7 +8,7 @@ import {
 import {
   Sheet, SrcBadge, SourcePicker, FilePick, DocRow, StatusPill, BankNote, openViewerFn,
   toast, reload, useStore, recipientLine, store,
-} from './ui.js?v=20261029-auth1'
+} from './ui.js?v=20261130-icon4'
 import { buildOccurrences } from './domain.js?v=20261029-deletefix'
 
 /* ================= KATA LALUAN ================= */
