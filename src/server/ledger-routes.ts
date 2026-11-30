@@ -16,6 +16,47 @@ import { sha256Hex } from '../lib/auth'
 export const ledgerRoutes = new Hono<{ Bindings: Env }>()
 
 const MAX_BYTES = 10 * 1024 * 1024
+const MAX_ICON_BYTES = 5 * 1024 * 1024
+
+ledgerRoutes.post('/items/:id/icon', async (c) => {
+  const m = await requireMember(c, 'edit_item')
+  const id = c.req.param('id')
+  const item = await c.env.DB.prepare('SELECT * FROM items WHERE id = ?').bind(id).first<any>()
+  if (!item) throw bad('Komitmen tidak ditemui.')
+  requireSpace(m, item.entity)
+  const form = await c.req.formData()
+  const file = form.get('file')
+  if (!(file instanceof File)) throw bad('Pilih gambar ikon.')
+  const bytes = await file.arrayBuffer()
+  if (!bytes.byteLength || bytes.byteLength > MAX_ICON_BYTES) throw bad('Gambar ikon mestilah kurang daripada 5MB.')
+  const mime = sniffMime(bytes)
+  if (!mime || !['image/jpeg', 'image/png', 'image/webp'].includes(mime)) throw bad('Ikon mesti JPG, PNG atau WebP.')
+  const key = 'item-icons/' + id
+  await putBytes(c.env, key, bytes, mime)
+  await c.env.DB.prepare('UPDATE items SET icon_storage_key=?, icon_mime=?, icon_name=?, updated_at=? WHERE id=?').bind(key, mime, file.name.slice(0, 200), new Date().toISOString(), id).run()
+  return c.json({ ok: true, url: '/api/items/' + encodeURIComponent(id) + '/icon' })
+})
+
+ledgerRoutes.get('/items/:id/icon', async (c) => {
+  const m = await requireMember(c)
+  const id = c.req.param('id')
+  const item = await c.env.DB.prepare('SELECT * FROM items WHERE id = ?').bind(id).first<any>()
+  if (!item || !item.icon_storage_key) throw bad('Ikon tidak ditemui.')
+  requireSpace(m, item.entity)
+  const got = await getBytes(c.env, item.icon_storage_key)
+  if (!got) throw bad('Fail ikon tidak ditemui.')
+  return new Response(got.bytes, { headers: { 'Content-Type': item.icon_mime || got.mime || 'image/png', 'Cache-Control': 'private, max-age=3600' } })
+})
+
+ledgerRoutes.delete('/items/:id/icon', async (c) => {
+  const m = await requireMember(c, 'edit_item')
+  const id = c.req.param('id')
+  const item = await c.env.DB.prepare('SELECT * FROM items WHERE id = ?').bind(id).first<any>()
+  if (!item) throw bad('Komitmen tidak ditemui.')
+  requireSpace(m, item.entity)
+  await c.env.DB.prepare('UPDATE items SET icon_storage_key=NULL, icon_mime=NULL, icon_name=NULL, updated_at=? WHERE id=?').bind(new Date().toISOString(), id).run()
+  return c.json({ ok: true })
+})
 
 /* ---------- state penuh (ditapis mengikut skop ruang) ---------- */
 ledgerRoutes.get('/state', async (c) => {
