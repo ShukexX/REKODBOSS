@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from '/static/vendor/hooks.mjs'
 import { html, Icon, api, monthLabel, curMonth, addMonths } from './lib.js?v=20261130-icon2'
 import {
   Toaster, toast, Sheet, Viewer, MonthPicker, V2Month, reload, store, useStore,
-} from './ui.js?v=20261029-auth1'
+} from './ui.js?v=20261130-icon2'
 import {
   Dashboard, Payments, IncomeScreen, VehicleScreen, History, Settings, VerifySheet,
 } from './screens.js?v=20261031-advance2'
