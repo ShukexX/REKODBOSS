@@ -125,11 +125,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .rb-st.overdue{background:var(--red1);color:var(--red)}
 .rb-st.pending{background:var(--blue1);color:var(--blue)}
 .rb-st.arch{background:var(--line2);color:var(--mut)}
-.rb-pay .acts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2)}
+.rb-pay .acts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2);position:relative;z-index:3;pointer-events:auto}
 .rb-pay .acts button{padding:11px 4px;font-size:12.5px;font-weight:600;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
 .rb-pay .acts button+button{border-left:1px solid var(--line2)}
 .rb-pay .acts button:hover{background:var(--g0)}
 .rb-pay .acts button.pri{color:var(--g6)}
+.rb-pay .acts button,.rb-sh-body button,.rb-sh-foot button{pointer-events:auto;position:relative;z-index:4}
 .rb-pay .acts .n{background:var(--g1);color:var(--g7);border-radius:99px;font-size:10.5px;padding:0 6px;line-height:16px}
 
 .rb-grp{font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:20px 2px 8px;display:flex;justify-content:space-between;gap:8px}
@@ -291,3 +292,4 @@ textarea.inp{height:auto;padding:10px 12px;min-height:84px;resize:vertical;line-
 .rb-spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--g2);border-top-color:var(--g6);animation:sp 0.8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 .rb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
