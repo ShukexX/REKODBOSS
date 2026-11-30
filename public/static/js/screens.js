@@ -7,11 +7,11 @@ import {
 } from './lib.js'
 import {
   useStore, MonthPicker, V2Month, Ring, PayCard, StatusPill, SrcBadge, DocRow, openViewerFn, toast, reload, store,
-} from './ui.js?v=20261130-icon2'
+} from './ui.js?v=20261130-icon3'
 import {
   buildOccurrences, totals, combine, bySource, pendingItems, vehicleStatus, vehicleAlerts,
 } from './domain.js?v=20261029-deletefix'
-import { DetailSheet, PaySheet, EditSheet, DocsSheet, RefDocsSheet, IncomeSheet, RateSheet, QuickPaySheet, AccessSheet } from './sheets.js?v=20261130-icon2'
+import { DetailSheet, PaySheet, EditSheet, DocsSheet, RefDocsSheet, IncomeSheet, RateSheet, QuickPaySheet, AccessSheet } from './sheets.js?v=20261130-icon3'
 
 export const useOccs = (month) => {
   const d = useStore()
