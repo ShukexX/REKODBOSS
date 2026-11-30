@@ -30,17 +30,29 @@ const env: Env = {
 // untuk bulan sebelumnya. Operasi ini idempoten dan hanya berjalan jika bulan
 // Oktober belum mempunyai bayaran.
 async function repairCarInstallmentMonths() {
-  const itemId = 'import-personal-my-vellfire-syq5050'
-  const oldKey = `${itemId}:2026-11`
-  const newKey = `${itemId}:2026-10`
-  const oldPayment = await env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(oldKey).first()
-  const newPayment = await env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(newKey).first()
-  if (oldPayment && !newPayment) {
-    await env.DB.prepare('UPDATE payment_splits SET payment_key = ? WHERE payment_key = ?').bind(newKey, oldKey).run()
-    await env.DB.prepare('UPDATE payments SET key = ?, month = ? WHERE key = ?').bind(newKey, '2026-10', oldKey).run()
-    await env.DB.prepare('UPDATE documents SET month = ? WHERE item_id = ? AND month = ?').bind('2026-10', itemId, '2026-11').run()
+  const item = await env.DB.prepare("SELECT id, name FROM items WHERE LOWER(name) LIKE '%syq5050%' AND deleted_at IS NULL ORDER BY created_at LIMIT 1").first<any>()
+  if (!item) {
+    console.log('Pembaikan SYQ5050: item tidak ditemui')
+    return
   }
-  await env.DB.prepare("UPDATE items SET day = 20, updated_at = CURRENT_TIMESTAMP WHERE id IN ('import-personal-my-vellfire-syq5050', 'import-personal-my-alphard-y5050') AND deleted_at IS NULL").run()
+  const itemId = String(item.id)
+  const oldPayment = await env.DB.prepare("SELECT key FROM payments WHERE item_id = ? AND month = '2026-11' AND date <= '2026-11-05' ORDER BY date LIMIT 1").bind(itemId).first<any>()
+  const octoberKey = `${itemId}:2026-10`
+  const novemberKey = `${itemId}:2026-11`
+  const october = await env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(octoberKey).first()
+  if (oldPayment && !october) {
+    await env.DB.prepare('UPDATE payment_splits SET payment_key = ? WHERE payment_key = ?').bind(octoberKey, String(oldPayment.key)).run()
+    await env.DB.prepare('UPDATE payments SET key = ?, month = ? WHERE key = ?').bind(octoberKey, '2026-10', String(oldPayment.key)).run()
+    await env.DB.prepare('UPDATE documents SET month = ? WHERE item_id = ? AND month = ?').bind('2026-10', itemId, '2026-11').run()
+    console.log(`Pembaikan SYQ5050: ${oldPayment.key} dipindah ke Oktober`)
+  }
+  await env.DB.prepare(`
+    INSERT INTO payments (key, item_id, month, date, amount, currency, reference, name_snapshot, pay_source, pay_method, payroll, source, created_by, created_at)
+    SELECT ?, ?, '2026-11', '2026-11-30', 2200, 'MYR', '241318265', ?, NULL, 'Transfer bank', NULL, 'manual-correction', NULL, CURRENT_TIMESTAMP
+    WHERE NOT EXISTS (SELECT 1 FROM payments WHERE key = ?)
+  `).bind(novemberKey, itemId, String(item.name), novemberKey).run()
+  await env.DB.prepare("UPDATE items SET day = 20, updated_at = CURRENT_TIMESTAMP WHERE LOWER(name) LIKE '%syq5050%' OR LOWER(name) LIKE '%y5050%'").run()
+  console.log(`Pembaikan SYQ5050 selesai untuk item ${itemId}`)
 }
 
 repairCarInstallmentMonths().catch((error) => console.error('Pembaikan bulan ansuran gagal:', error))
