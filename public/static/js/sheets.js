@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from '/static/vendor/hooks.mjs'
 import {
   html, Icon, fmtMoney, fmtShort, fmtDate, fmtSize, fmtStamp, STATUS, acc, ACCOUNTS, CURRENCIES,
   PAY_METHODS, CHANNELS, CATEGORIES, INCOME_SOURCES, FREQ, monthLabel, addMonths, api, todayISO, curMonth, REF_DOCS,
-} from './lib.js?v=20261130-icon2'
+} from './lib.js?v=20261130-icon3'
 import {
   Sheet, SrcBadge, SourcePicker, FilePick, DocRow, StatusPill, BankNote, openViewerFn,
   toast, reload, useStore, recipientLine, store,
