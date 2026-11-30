@@ -26,6 +26,25 @@ const env: Env = {
   APP_ORIGIN: process.env.APP_ORIGIN,
 }
 
+// Baiki rekod ansuran yang dibayar pada awal bulan berikutnya tetapi sebenarnya
+// untuk bulan sebelumnya. Operasi ini idempoten dan hanya berjalan jika bulan
+// Oktober belum mempunyai bayaran.
+async function repairCarInstallmentMonths() {
+  const itemId = 'import-personal-my-vellfire-syq5050'
+  const oldKey = `${itemId}:2026-11`
+  const newKey = `${itemId}:2026-10`
+  const oldPayment = await env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(oldKey).first()
+  const newPayment = await env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(newKey).first()
+  if (oldPayment && !newPayment) {
+    await env.DB.prepare('UPDATE payment_splits SET payment_key = ? WHERE payment_key = ?').bind(newKey, oldKey).run()
+    await env.DB.prepare('UPDATE payments SET key = ?, month = ? WHERE key = ?').bind(newKey, '2026-10', oldKey).run()
+    await env.DB.prepare('UPDATE documents SET month = ? WHERE item_id = ? AND month = ?').bind('2026-10', itemId, '2026-11').run()
+  }
+  await env.DB.prepare("UPDATE items SET day = 20, updated_at = CURRENT_TIMESTAMP WHERE id IN ('import-personal-my-vellfire-syq5050', 'import-personal-my-alphard-y5050') AND deleted_at IS NULL").run()
+}
+
+repairCarInstallmentMonths().catch((error) => console.error('Pembaikan bulan ansuran gagal:', error))
+
 app.use('/static/*', serveStatic({ root: './public' }))
 app.use('/favicon.svg', serveStatic({ root: './public' }))
 app.use('/manifest.webmanifest', serveStatic({ root: './public' }))
