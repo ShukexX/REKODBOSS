@@ -137,6 +137,8 @@ export const api = {
   verifyReport: () => req('/verify'),
   createItem: (body) => req('/items', { method: 'POST', body }),
   updateItem: (id, body) => req('/items/' + id, { method: 'PATCH', body }),
+  uploadItemIcon: (id, file) => { const f = new FormData(); f.append('file', file); return req('/items/' + id + '/icon', { method: 'POST', body: f }) },
+  deleteItemIcon: (id) => req('/items/' + id + '/icon', { method: 'DELETE' }),
   archiveItem: (id, endMonth) => req('/items/' + id + '/archive', { method: 'POST', body: { endMonth } }),
   unarchiveItem: (id) => req('/items/' + id + '/unarchive', { method: 'POST' }),
   deleteItem: (id) => req('/items/' + id, { method: 'DELETE' }),
