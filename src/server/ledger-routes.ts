@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { Env } from '../lib/db'
 import {
-  audit, getRate, listDocs, listItems, listPayments, listSources, listVehicles, setMeta,
+  audit, getRate, listDocs, listItems, listPayments, listSources, listVehicles, listAdvances, setMeta,
 } from '../lib/db'
 import {
   bad, forbidden, jsonNum, requireMember, requireSpace, checkOrigin, type Ctx,
@@ -21,13 +21,14 @@ const MAX_BYTES = 10 * 1024 * 1024
 ledgerRoutes.get('/state', async (c) => {
   const m = await requireMember(c)
   const spaces = (m.spaces || []).filter((s) => ACCOUNTS.some((a) => a.id === s))
-  const [items, payments, docs, vehicles, sources, rate] = await Promise.all([
+  const [items, payments, docs, vehicles, sources, rate, advances] = await Promise.all([
     listItems(c.env.DB, spaces),
     listPayments(c.env.DB, spaces),
     listDocs(c.env.DB, spaces),
     listVehicles(c.env.DB, spaces),
     listSources(c.env.DB),
     getRate(c.env.DB),
+    listAdvances(c.env.DB, spaces),
   ])
   const meta = await c.env.DB.prepare('SELECT key, value FROM meta').all()
   const metaObj: Record<string, string> = {}
@@ -39,6 +40,7 @@ ledgerRoutes.get('/state', async (c) => {
     vehicles,
     sources,
     rate,
+    advances,
     meta: metaObj,
     docs: docs.map((d) => ({
       id: d.id, itemId: d.itemId, month: d.month, kind: d.kind, recipient: d.recipient,
@@ -229,6 +231,9 @@ ledgerRoutes.post('/payments', async (c) => {
   const exists = await c.env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(key).first<any>()
   if (exists) throw bad('Bulan ini sudah direkod sebagai selesai.')
   if (!validDate(String(date))) throw bad('Tarikh selesai tidak sah.')
+  if (item.type === 'income' && String(month) !== String(date).slice(0, 7)) {
+    throw bad('Duit masuk mesti direkod pada bulan tarikh duit diterima.')
+  }
   const amt = jsonNum(amount)
   if (!(amt > 0) || amt > 1e14) throw bad('Jumlah dibayar mesti lebih daripada 0.')
   const ref = String(reference || '').trim().slice(0, 200)
