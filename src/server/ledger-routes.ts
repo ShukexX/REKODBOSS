@@ -77,6 +77,12 @@ ledgerRoutes.get('/state', async (c) => {
       await c.env.DB.prepare('UPDATE documents SET month = ? WHERE item_id = ? AND month = ?').bind('2026-10', carId, '2026-11').run()
     }
   }
+  // Rekod bayaran November yang telah disahkan dengan resit transaksi.
+  await c.env.DB.prepare(`
+    INSERT INTO payments (key, item_id, month, date, amount, currency, reference, name_snapshot, pay_source, pay_method, payroll, source, created_by, created_at)
+    SELECT ?, ?, '2026-11', '2026-11-30', 2200, 'MYR', '241318265', 'Ansuran kereta SYQ5050 — Vellfire', NULL, 'Transfer bank', NULL, 'manual-correction', NULL, CURRENT_TIMESTAMP
+    WHERE NOT EXISTS (SELECT 1 FROM payments WHERE key = ?)
+  `).bind('import-personal-my-vellfire-syq5050:2026-11', 'import-personal-my-vellfire-syq5050', 'import-personal-my-vellfire-syq5050:2026-11').run()
   await c.env.DB.prepare("UPDATE items SET day = 20, updated_at = CURRENT_TIMESTAMP WHERE id IN ('import-personal-my-vellfire-syq5050', 'import-personal-my-alphard-y5050') AND deleted_at IS NULL").run()
   const [items, payments, docs, vehicles, sources, rate, advances] = await Promise.all([
     listItems(c.env.DB, spaces),
