@@ -66,6 +66,7 @@ export function rowItem(r: any): Item {
     note: r.note || '',
     bankName: r.bank_name || '',
     bankAccount: r.bank_account || '',
+    iconUrl: r.icon_storage_key ? '/api/items/' + encodeURIComponent(r.id) + '/icon' : '',
     paySource: r.pay_source,
     payMethod: r.pay_method,
     vehicleId: r.vehicle_id,
