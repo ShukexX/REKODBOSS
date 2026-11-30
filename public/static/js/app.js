@@ -1,16 +1,16 @@
 /* Rekod Boss — shell aplikasi: login OTP, navigasi, dan pengurusan sheet. */
 import { h, render } from '/static/vendor/preact.mjs'
 import { useState, useEffect, useCallback } from '/static/vendor/hooks.mjs'
-import { html, Icon, api, monthLabel, curMonth, addMonths } from './lib.js?v=20261130-icon2'
+import { html, Icon, api, monthLabel, curMonth, addMonths } from './lib.js?v=20261130-icon3'
 import {
   Toaster, toast, Sheet, Viewer, MonthPicker, V2Month, reload, store, useStore,
-} from './ui.js?v=20261130-icon2'
+} from './ui.js?v=20261130-icon3'
 import {
   Dashboard, Payments, IncomeScreen, VehicleScreen, History, Settings, VerifySheet,
-} from './screens.js?v=20261130-icon2'
+} from './screens.js?v=20261130-icon3'
 import {
   DetailSheet, PaySheet, EditSheet, DocsSheet, RefDocsSheet, IncomeSheet, RateSheet, QuickPaySheet, AccessSheet, PasswordSheet, AdvanceSheet, AdvancesSheet,
-} from './sheets.js?v=20261130-icon2'
+} from './sheets.js?v=20261130-icon3'
 import { VehicleSheet, VehicleEditSheet, RenewSheet, ServiceSheet, VehPickSheet } from './vehicles.js?v=20261029-deletefix'
 
 const NAV = [
