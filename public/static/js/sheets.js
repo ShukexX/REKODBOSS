@@ -350,6 +350,7 @@ export function EditSheet({ o, onClose, open }) {
   const [err, setErr] = useState('')
   const [end, setEnd] = useState(curMonth())
   const [confirmDel, setConfirmDel] = useState(false)
+  const [iconFile, setIconFile] = useState(null)
   const [busy, setBusy] = useState(false)
   const s = (k, v) => setD({ ...d, [k]: v })
   const hasPaid = src && (store.data.payments || []).some((p) => p.itemId === src.id)
@@ -357,8 +358,10 @@ export function EditSheet({ o, onClose, open }) {
   const save = async () => {
     setErr(''); setBusy(true)
     try {
+      let savedId = src?.id
       if (src) await api.updateItem(src.id, d)
-      else await api.createItem(d)
+      else savedId = (await api.createItem(d)).id
+      if (iconFile && savedId) await api.uploadItemIcon(savedId, iconFile)
       await reload()
       toast(src ? 'Perubahan disimpan' : 'Komitmen ditambah')
       onClose()
@@ -373,6 +376,11 @@ export function EditSheet({ o, onClose, open }) {
         ${busy ? html`<span class="rb-spin" style="border-top-color:#fff"></span>` : html`<${Icon} n="check" s=${18} />`}Simpan</button>`}>
     <div class="f"><label>Nama</label>
       <input class="inp" value=${d.name} onInput=${(e) => s('name', e.target.value)} maxLength=${150} /></div>
+    <div class="f"><label>Gambar ikon komitmen</label>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="rb-cat" style="width:56px;height:56px;flex:none;overflow:hidden">${iconFile ? html`<img src=${URL.createObjectURL(iconFile)} alt="Pratonton ikon" style="width:100%;height:100%;object-fit:cover" />` : d.iconUrl ? html`<img src=${d.iconUrl} alt="Ikon semasa" style="width:100%;height:100%;object-fit:cover" />` : html`<${Icon} n=${d.category} s=${24} />`}</div>
+        <input class="inp" type="file" accept="image/png,image/jpeg,image/webp" onChange=${(e) => setIconFile(e.target.files?.[0] || null)} />
+      </div><small class="muted">JPG, PNG atau WebP · maksimum 5MB · gambar ini akan muncul setiap bulan.</small></div>
     <div class="f"><label>Ruang kewangan</label>
       <select class="inp" value=${d.entity} onChange=${(e) => s('entity', e.target.value)}>
         ${ACCOUNTS.map((a) => html`<option key=${a.id} value=${a.id}>${a.name}</option>`)}</select></div>
