@@ -221,7 +221,7 @@ export function PayCard({ o, open }) {
   const rc = o.docs.filter((d) => d.kind === 'receipt').length
   return html`<div class="rb-pay">
     <button class="main" onClick=${() => open('detail', o)}>
-      <div class="rb-cat"><${Icon} n=${it.category} s=${20} /></div>
+      <div class="rb-cat">${it.iconUrl ? html`<img src=${it.iconUrl} alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px" />` : html`<${Icon} n=${it.category} s=${20} />`}</div>
       <div class="body">
         <div class="t">
           <div style="min-width:0">
