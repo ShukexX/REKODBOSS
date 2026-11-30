@@ -7,7 +7,7 @@ import {
 } from './ui.js?v=20261130-icon2'
 import {
   Dashboard, Payments, IncomeScreen, VehicleScreen, History, Settings, VerifySheet,
-} from './screens.js?v=20261031-advance2'
+} from './screens.js?v=20261130-icon2'
 import {
   DetailSheet, PaySheet, EditSheet, DocsSheet, RefDocsSheet, IncomeSheet, RateSheet, QuickPaySheet, AccessSheet, PasswordSheet, AdvanceSheet, AdvancesSheet,
 } from './sheets.js?v=20261130-icon2'
