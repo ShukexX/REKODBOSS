@@ -17,6 +17,7 @@ export type Item = {
   note: string
   bankName: string
   bankAccount: string
+  iconUrl: string
   paySource: string | null
   payMethod: string | null
   vehicleId: string | null
@@ -371,3 +372,4 @@ export function vehicleAlerts(vehicles: Vehicle[], today = todayISO()) {
 }
 
 export { monthLabel }
+
