@@ -10,7 +10,7 @@ import {
 } from './screens.js?v=20261031-advance2'
 import {
   DetailSheet, PaySheet, EditSheet, DocsSheet, RefDocsSheet, IncomeSheet, RateSheet, QuickPaySheet, AccessSheet, PasswordSheet, AdvanceSheet, AdvancesSheet,
-} from './sheets.js?v=20261031-advance1'
+} from './sheets.js?v=20261130-icon1'
 import { VehicleSheet, VehicleEditSheet, RenewSheet, ServiceSheet, VehPickSheet } from './vehicles.js?v=20261029-deletefix'
 
 const NAV = [
