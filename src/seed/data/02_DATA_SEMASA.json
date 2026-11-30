@@ -231,11 +231,11 @@
         "scope": "Peribadi",
         "currency": "MYR",
         "amount": 3100,
-        "day": null,
+        "day": 20,
         "start": "2026-10",
         "frequency": "monthly",
         "type": "expense",
-        "note": "PUBLIC BANK · Akaun 86834714090010. Nombor pendaftaran mengikut arahan Boss: Y5050."
+        "note": "PUBLIC BANK · Akaun 86834714090010. Nombor pendaftaran mengikut arahan Boss: Y5050. Bayar antara 16–20 haribulan; rekod ikut bulan ansuran."
       },
       {
         "id": "import-personal-my-vellfire-syq5050",
@@ -245,11 +245,11 @@
         "scope": "Peribadi",
         "currency": "MYR",
         "amount": 2100,
-        "day": null,
+        "day": 20,
         "start": "2026-10",
         "frequency": "monthly",
         "type": "expense",
-        "note": "CIMB BANK · Akaun 1805310456."
+        "note": "CIMB BANK · Akaun 1805310456. Bayar antara 16–20 haribulan; rekod ikut bulan ansuran."
       },
       {
         "id": "import-personal-my-vista-hill",
