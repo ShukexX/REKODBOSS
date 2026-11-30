@@ -65,7 +65,8 @@ ledgerRoutes.get('/state', async (c) => {
   // Pastikan bayaran ansuran yang dibuat pada awal bulan berikutnya kekal
   // pada bulan ansuran asal. Ini juga membaiki rekod lama tanpa menunggu
   // proses migrasi manual di Dokploy.
-  const oldPayment = await c.env.DB.prepare("SELECT p.key, p.item_id FROM payments p JOIN items i ON i.id = p.item_id WHERE i.name LIKE '%SYQ5050%' AND p.month = '2026-11' AND p.date <= '2026-11-05'").first<any>()
+  const car = await c.env.DB.prepare("SELECT id, name FROM items WHERE LOWER(name) LIKE '%syq5050%' AND deleted_at IS NULL ORDER BY created_at LIMIT 1").first<any>()
+  const oldPayment = car ? await c.env.DB.prepare("SELECT p.key, p.item_id FROM payments p WHERE p.item_id = ? AND p.month = '2026-11' AND p.date <= '2026-11-05' ORDER BY p.date LIMIT 1").bind(String(car.id)).first<any>() : null
   if (oldPayment) {
     const carId = String(oldPayment.item_id)
     const oldKey = String(oldPayment.key)
@@ -78,12 +79,11 @@ ledgerRoutes.get('/state', async (c) => {
     }
   }
   // Rekod bayaran November yang telah disahkan dengan resit transaksi.
-  await c.env.DB.prepare(`
+  if (car) await c.env.DB.prepare(`
     INSERT INTO payments (key, item_id, month, date, amount, currency, reference, name_snapshot, pay_source, pay_method, payroll, source, created_by, created_at)
-    SELECT ?, ?, '2026-11', '2026-11-30', 2200, 'MYR', '241318265', 'Ansuran kereta SYQ5050 — Vellfire', NULL, 'Transfer bank', NULL, 'manual-correction', NULL, CURRENT_TIMESTAMP
+    SELECT ?, ?, '2026-11', '2026-11-30', 2200, 'MYR', '241318265', ?, NULL, 'Transfer bank', NULL, 'manual-correction', NULL, CURRENT_TIMESTAMP
     WHERE NOT EXISTS (SELECT 1 FROM payments WHERE key = ?)
-  `).bind('import-personal-my-vellfire-syq5050:2026-11', 'import-personal-my-vellfire-syq5050', 'import-personal-my-vellfire-syq5050:2026-11').run()
-  await c.env.DB.prepare("UPDATE items SET day = 20, updated_at = CURRENT_TIMESTAMP WHERE id IN ('import-personal-my-vellfire-syq5050', 'import-personal-my-alphard-y5050') AND deleted_at IS NULL").run()
+  `).bind(String(car.id) + ':2026-11', String(car.id), String(car.name), String(car.id) + ':2026-11').run()
   const [items, payments, docs, vehicles, sources, rate, advances] = await Promise.all([
     listItems(c.env.DB, spaces),
     listPayments(c.env.DB, spaces),
