@@ -65,15 +65,17 @@ ledgerRoutes.get('/state', async (c) => {
   // Pastikan bayaran ansuran yang dibuat pada awal bulan berikutnya kekal
   // pada bulan ansuran asal. Ini juga membaiki rekod lama tanpa menunggu
   // proses migrasi manual di Dokploy.
-  const carId = 'import-personal-my-vellfire-syq5050'
-  const oldKey = carId + ':2026-11'
-  const newKey = carId + ':2026-10'
-  const oldPayment = await c.env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(oldKey).first()
-  const newPayment = await c.env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(newKey).first()
-  if (oldPayment && !newPayment) {
-    await c.env.DB.prepare('UPDATE payment_splits SET payment_key = ? WHERE payment_key = ?').bind(newKey, oldKey).run()
-    await c.env.DB.prepare('UPDATE payments SET key = ?, month = ? WHERE key = ?').bind(newKey, '2026-10', oldKey).run()
-    await c.env.DB.prepare('UPDATE documents SET month = ? WHERE item_id = ? AND month = ?').bind('2026-10', carId, '2026-11').run()
+  const oldPayment = await c.env.DB.prepare("SELECT p.key, p.item_id FROM payments p JOIN items i ON i.id = p.item_id WHERE i.name LIKE '%SYQ5050%' AND p.month = '2026-11' AND p.date <= '2026-11-05'").first<any>()
+  if (oldPayment) {
+    const carId = String(oldPayment.item_id)
+    const oldKey = String(oldPayment.key)
+    const newKey = carId + ':2026-10'
+    const newPayment = await c.env.DB.prepare('SELECT key FROM payments WHERE key = ?').bind(newKey).first()
+    if (!newPayment) {
+      await c.env.DB.prepare('UPDATE payment_splits SET payment_key = ? WHERE payment_key = ?').bind(newKey, oldKey).run()
+      await c.env.DB.prepare('UPDATE payments SET key = ?, month = ? WHERE key = ?').bind(newKey, '2026-10', oldKey).run()
+      await c.env.DB.prepare('UPDATE documents SET month = ? WHERE item_id = ? AND month = ?').bind('2026-10', carId, '2026-11').run()
+    }
   }
   await c.env.DB.prepare("UPDATE items SET day = 20, updated_at = CURRENT_TIMESTAMP WHERE id IN ('import-personal-my-vellfire-syq5050', 'import-personal-my-alphard-y5050') AND deleted_at IS NULL").run()
   const [items, payments, docs, vehicles, sources, rate, advances] = await Promise.all([
