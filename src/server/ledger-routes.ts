@@ -84,6 +84,33 @@ ledgerRoutes.get('/state', async (c) => {
     SELECT ?, ?, '2026-11', '2026-11-30', 2200, 'MYR', '241318265', ?, NULL, 'Transfer bank', NULL, 'manual-correction', NULL, CURRENT_TIMESTAMP
     WHERE NOT EXISTS (SELECT 1 FROM payments WHERE key = ?)
   `).bind(String(car.id) + ':2026-11', String(car.id), String(car.name), String(car.id) + ':2026-11').run()
+
+  // Rumah Batam: simpan dua unit sebagai kategori khas dan rekodkan
+  // bayaran 30-Nov-2026 supaya baki ansuran boleh dipantau dalam app.
+  const batamHomes = [
+    {
+      id: 'import-idr-rumah-batam-2003', name: 'Rumah Batam 2003A',
+      amount: 13214000, total: 480700000, paid: 282494000, balance: 198206000,
+      reference: 'PR-2003A-20261130', account: 'BNI 9887889866002003',
+    },
+    {
+      id: 'import-idr-rumah-batam-2001', name: 'Rumah Batam 2001D',
+      amount: 17714000, total: 642000000, paid: 369997400, balance: 272002600,
+      reference: 'PR-2001D-20261130', account: 'BNI 9887889866002001',
+    },
+  ]
+  for (const h of batamHomes) {
+    const existing = await c.env.DB.prepare('SELECT id, name FROM items WHERE id = ? AND deleted_at IS NULL').bind(h.id).first<any>()
+    if (!existing) continue
+    const note = `${h.account} · Harga rumah Rp${h.total.toLocaleString('en-US')} · Sudah dibayar Rp${h.paid.toLocaleString('en-US')} (21/36 ansuran, termasuk resit 30-Nov-2026) · Baki Rp${h.balance.toLocaleString('en-US')} · Tinggal 15 bulan`
+    await c.env.DB.prepare('UPDATE items SET name=?, category=?, note=?, updated_at=? WHERE id=?')
+      .bind(h.name, 'Rumah Batam', note, new Date().toISOString(), h.id).run()
+    await c.env.DB.prepare(`
+      INSERT INTO payments (key, item_id, month, date, amount, currency, reference, name_snapshot, pay_source, pay_method, payroll, source, created_by, created_at)
+      SELECT ?, ?, '2026-11', '2026-11-30', ?, 'IDR', ?, ?, NULL, 'Transfer bank', NULL, 'manual-correction', NULL, CURRENT_TIMESTAMP
+      WHERE NOT EXISTS (SELECT 1 FROM payments WHERE key = ?)
+    `).bind(`${h.id}:2026-11`, h.id, h.amount, h.reference, h.name, `${h.id}:2026-11`).run()
+  }
   const [items, payments, docs, vehicles, sources, rate, advances] = await Promise.all([
     listItems(c.env.DB, spaces),
     listPayments(c.env.DB, spaces),

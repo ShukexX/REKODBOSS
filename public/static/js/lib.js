@@ -11,7 +11,7 @@ export const ACCOUNTS = [
   { id: 'xboss-my', name: 'XBOSS Asia Empire', short: 'XBOSS Empire', country: 'Malaysia', cc: 'MY', scope: 'Bisnes' },
   { id: 'xboss-id', name: 'PT XBOSS Asia Group', short: 'PT XBOSS', country: 'Indonesia', cc: 'ID', scope: 'Bisnes' },
 ]
-export const CATEGORIES = ['Bisnes','Gaji & bantuan','Insurans','Kenderaan','Pendidikan','Pinjaman','Rumah','Utiliti','Lain-lain']
+export const CATEGORIES = ['Bisnes','Gaji & bantuan','Insurans','Kenderaan','Pendidikan','Pinjaman','Rumah','Rumah Batam','Utiliti','Lain-lain']
 export const INCOME_SOURCES = ['Gaji','Komisen','Bisnes','Dividen','Sewa','Lain-lain']
 export const FREQ = { monthly: 'Bulanan', quarterly: 'Setiap 3 bulan', yearly: 'Tahunan', once: 'Sekali' }
 export const CHANNELS = ['Bank Indonesia','TNG Malaysia','Bank Malaysia','Tunai','Lain-lain']

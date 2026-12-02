@@ -407,8 +407,8 @@
       },
       {
         "id": "import-idr-rumah-batam-2003",
-        "name": "Rumah Batam 2003",
-        "category": "Rumah",
+        "name": "Rumah Batam 2003A",
+        "category": "Rumah Batam",
         "entity": "xboss-id",
         "scope": "Bisnes",
         "currency": "IDR",
@@ -417,12 +417,12 @@
         "start": "2026-10",
         "frequency": "monthly",
         "type": "expense",
-        "note": "MUHAMAD SUKAHRE · BNI 9887889866002003"
+        "note": "MUHAMAD SUKAHRE · BNI 9887889866002003 · Harga rumah Rp480,700,000 · Sudah dibayar Rp282,494,000 (21/36 ansuran) · Baki Rp198,206,000 · Tinggal 15 bulan"
       },
       {
         "id": "import-idr-rumah-batam-2001",
-        "name": "Rumah Batam 2001",
-        "category": "Rumah",
+        "name": "Rumah Batam 2001D",
+        "category": "Rumah Batam",
         "entity": "xboss-id",
         "scope": "Bisnes",
         "currency": "IDR",
@@ -431,7 +431,7 @@
         "start": "2026-10",
         "frequency": "monthly",
         "type": "expense",
-        "note": "MUHAMAD SUKAHRE · BNI 9887889866002001"
+        "note": "MUHAMAD SUKAHRE · BNI 9887889866002001 · Harga rumah Rp642,000,000 · Sudah dibayar Rp369,997,400 (21/36 ansuran) · Baki Rp272,002,600 · Tinggal 15 bulan"
       },
       {
         "id": "import-idr-central-hill",
@@ -468,6 +468,16 @@
         "date": "2026-10-19",
         "amount": 2800,
         "reference": ""
+      },
+      "import-idr-rumah-batam-2003:2026-11": {
+        "date": "2026-11-30",
+        "amount": 13214000,
+        "reference": "PR-2003A-20261130"
+      },
+      "import-idr-rumah-batam-2001:2026-11": {
+        "date": "2026-11-30",
+        "amount": 17714000,
+        "reference": "PR-2001D-20261130"
       }
     }
   },

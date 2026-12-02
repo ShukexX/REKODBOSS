@@ -23,7 +23,7 @@ export const ACCOUNTS: Account[] = [
 
 export const CATEGORIES = [
   'Bisnes', 'Gaji & bantuan', 'Insurans', 'Kenderaan', 'Pendidikan',
-  'Pinjaman', 'Rumah', 'Utiliti', 'Lain-lain',
+  'Pinjaman', 'Rumah', 'Rumah Batam', 'Utiliti', 'Lain-lain',
 ]
 
 export const INCOME_SOURCES = ['Gaji', 'Komisen', 'Bisnes', 'Dividen', 'Sewa', 'Lain-lain']
